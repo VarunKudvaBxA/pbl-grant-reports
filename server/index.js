@@ -1,11 +1,10 @@
 import express from 'express';
 import { fileURLToPath } from 'url';
 import { connect, Response, Finance, Performance, Media } from './db.js';
-
 const app = express();
 app.use('/images', express.static(fileURLToPath(new URL('./data/images', import.meta.url))));
+app.use(express.static(fileURLToPath(new URL('../client/dist', import.meta.url))));
 const route = (path, fn) => app.get(path, (req, res, next) => fn(req, res).catch(next));
-
 route('/api/grants', async (req, res) =>
   res.json(await Performance.find().sort({ grant_id: 1, reporting_month: 1 }).lean()));
 
@@ -36,4 +35,4 @@ route('/api/grants/:id/:month', async (req, res) => {
 
 app.use((err, req, res, next) => { console.error(err); res.status(500).json({ error: 'Server error' }); });
 await connect();
-app.listen(4000, () => console.log('API on http://localhost:4000'));
+app.listen(process.env.PORT || 4000, () => console.log('API running'));
